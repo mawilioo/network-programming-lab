@@ -15,22 +15,30 @@ To understand UNIX process creation using the `fork()` system call, differentiat
 - **Actual Output:**
 
 ```text
-<Paste here output>
+Hello World
+Hello World
 ```
 
-_(Screenshot: `![fork basic output](screenshots/2-1-basic.png)`)_
+_Screenshot:_
+
+![fork basic output](screenshots/2-1-basic.png)
 
 #### Commenting Out `#include <unistd.h>`
 
 - **Observed Compiler Output:**
 
 ```text
-<Paste error gcc here or output warning>
+fork_basic.c: In function ‘main’:
+fork_basic.c:7:9: error: implicit declaration of function ‘fork’ [-Wimplicit-function-declaration]
+    7 |         fork();
+      |         ^~~~
 ```
 
 - **Explanation:** `unistd.h` declares the `fork()` function prototype. Removing it causes GCC to report an implicit declaration warning (on older GCC versions, where it may still link and run) or a compilation error (on newer GCC versions that enforce C99/C11+ function prototypes strictly).
 
-_(Screenshot: `![commented unistd output](screenshots/2-1-no-unistd.png)`)_
+_Screenshot:_
+
+![commented unistd output](screenshots/2-1-no-unistd.png)
 
 ---
 
@@ -38,30 +46,36 @@ _(Screenshot: `![commented unistd output](screenshots/2-1-no-unistd.png)`)_
 
 #### Without `wait()` (`fork_pid.c`)
 
-- **Parent PID:** `<Your Parent PID>`
-- **Child PID:** `<Your Child PID>`
+- **Parent PID:** `38724`
+- **Child PID:** `38725`
 - **Actual Output:**
 
 ```text
-<Paste here output>
+I am the parent process: pid=38724, child pid=38725
+I am the child process: pid=38725
 ```
 
 - **Purpose of `perror()`:** Displays a descriptive error message to `stderr` consisting of the custom string argument (e.g., `"fork"`), a colon, and the system error message corresponding to the current `errno` value.
 
-_(Screenshot: `![fork pid without wait](screenshots/2-2-pid.png)`)_
+_Screenshot:_
+
+![fork pid without wait](screenshots/2-2-pid.png)
 
 #### With `wait(NULL)` (`fork_wait.c`)
 
 - **Actual Output:**
 
 ```text
-<Paste here output>
+I am the child process: pid=38761
+I am the parent process: pid=38760, child pid=38761
 ```
 
 - **Difference & Explanation:** Without `wait(NULL)`, the parent and child execute concurrently and the output order depends on the OS scheduler (the parent often finishes/prints first). Adding `wait(NULL)` guarantees that the child process prints **before** the parent process because the parent pauses until the child terminates.
 - **Purpose of `wait()`:** Suspends the parent process until one of its child processes terminates and reaps the child's exit status (preventing zombie processes). Passing `NULL` discards the child's exit status value.
 
-_(Screenshot: `![fork pid with wait](screenshots/2-2-wait.png)`)_
+_Screenshot:_
+
+![fork pid with wait](screenshots/2-2-wait.png)
 
 ---
 
@@ -73,13 +87,16 @@ _(Screenshot: `![fork pid with wait](screenshots/2-2-wait.png)`)_
 - **Actual Output:**
 
 ```text
-<Paste here output>
+Salam, saya anak tau
+Dan saya adalah bapaknya
 ```
 
 - **Why Functions Are Easier:** Separating child and parent logic into `childTask()` and `parentTask()` makes `main()` concise, improves readability and modularity, simplifies debugging, and avoids code duplication.
 - **Fixes Applied to Lab Guide Code:** Corrected misplaced closing braces `}` around `childTask()`, `parentTask()`, `if`, and `else`; added missing `=` in `pid_t pid = fork();`; fixed missing backslash in `\n`.
 
-_(Screenshot: `![fork functions output](screenshots/2-3-func.png)`)_
+_Screenshot:_
+
+![fork functions output](screenshots/2-3-func.png)
 
 #### Looping to Create Multiple Children (`fork_loop.c`)
 
@@ -89,10 +106,59 @@ _(Screenshot: `![fork functions output](screenshots/2-3-func.png)`)_
 - **Actual Output:**
 
 ```text
-<Paste here output>
+Parent process => PID=38848
+Waiting for child processes to finish...
+Child process => PPID=38848, PID=38849
+child process finished.
+Parent process => PID=38848
+Waiting for child processes to finish...
+Child process => PPID=38848, PID=38850
+child process finished.
+Parent process => PID=38848
+Child process => PPID=38848, PID=38851
+Waiting for child processes to finish...
+child process finished.
+Parent process => PID=38848
+Child process => PPID=38848, PID=38852
+Waiting for child processes to finish...
+child process finished.
+Parent process => PID=38848
+Waiting for child processes to finish...
+Child process => PPID=38848, PID=38853
+child process finished.
+Parent process => PID=38848
+Child process => PPID=38848, PID=38854
+Waiting for child processes to finish...
+child process finished.
+Parent process => PID=38848
+Child process => PPID=38848, PID=38855
+Waiting for child processes to finish...
+child process finished.
+Parent process => PID=38848
+Child process => PPID=38848, PID=38856
+Waiting for child processes to finish...
+child process finished.
+Parent process => PID=38848
+Child process => PPID=38848, PID=38857
+Waiting for child processes to finish...
+child process finished.
+Parent process => PID=38848
+Child process => PPID=38848, PID=38858
+Waiting for child processes to finish...
+child process finished.
+Parent process => PID=38848
+Waiting for child processes to finish...
+Child process => PPID=38848, PID=38859
+child process finished.
+Parent process => PID=38848
+Waiting for child processes to finish...
+Child process => PPID=38848, PID=38860
+child process finished.
 ```
 
-_(Screenshot: `![fork loop output](screenshots/2-3-loop.png)`)_
+_Screenshot:_
+
+![fork loop output](screenshots/2-3-loop.png)
 
 ---
 
@@ -102,10 +168,24 @@ _(Screenshot: `![fork loop output](screenshots/2-3-loop.png)`)_
 - **Actual Output:**
 
 ```text
-<Paste here output>
+[Child 1 | PID=38915] Enter your name: adam
+[Child 1 | PID=38915] Hello, adam!
+
+[Child 2 | PID=38916] Enter your name: muhaimin
+[Child 2 | PID=38916] Hello, muhaimin!
+
+[Child 3 | PID=38917] Enter your name: aqeel
+[Child 3 | PID=38917] Hello, aqeel!
+
+[Child 4 | PID=38918] Enter your name: hakimi
+[Child 4 | PID=38918] Hello, hakimi!
+
+Job is done
 ```
 
-_(Screenshot: `![4-child program output](screenshots/2-4-custom.png)`)_
+_Screenshot:_
+
+![4-child program output](screenshots/2-4-custom.png)
 
 ---
 
