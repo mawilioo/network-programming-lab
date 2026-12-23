@@ -1,60 +1,123 @@
-# Lab 1: VM Setup, Introduction to C, GitHub & Linux
+# Lab 1: Virtual Machine Setup, Introduction to C Programming, GitHub & Linux
 
-## Overview
+## 1. Objective
 
-This repository contains the source code and documentation for **Lab 1**, covering Ubuntu Linux virtual machine setup, remote SSH access, Git/GitHub basics, compiling C programs with `gcc`, and checking open ports and running processes in Linux.
+To set up an Ubuntu Linux virtual machine with internet and SSH access, install and configure Git with GitHub, write and compile basic C programs using `gcc`, and inspect open ports and running processes in Linux.
 
-## Prerequisites
+---
 
-- **Hypervisor:** Oracle VirtualBox or VMware Workstation Player
-- **OS:** Ubuntu Server (18.04.3 LTS or later)
-- **Tools:** `gcc`, `git`, `openssh-server`, `net-tools` (for `ifconfig` and `netstat`), PuTTY (Windows SSH client)
+## 2. Lab Activities & Findings
 
-```bash
-sudo apt update && sudo apt install -y build-essential git openssh-server net-tools
+### 2.1 Linux Virtual Machine Setup
+
+- **Hypervisor & OS:** Installed VMware Workstation Player and deployed Ubuntu Server 26.04.1.
+- **Network Connectivity:** Configured the VM network adapter as **NAT** and verified internet access by pinging public DNS servers (`ping 8.8.8.8` / `ping 1.1.1.1`).
+
+#### `uname -a` Output & Explanation
+
+```text
+Linux mawilioo-ubuntu 7.0.0-42-generic #42-Ubuntu SMP PREEMPT_DYNAMIC Thu Oct 15 08:06:44 UTC 2026 x86_64 GNU/Linux
 ```
 
-## Files
+- **Explanation:**
+  - **Kernel Name** (`Linux`) — Identifies the operating system kernel.
+  - **Hostname** — The network name assigned to the Ubuntu VM.
+  - **Kernel Release** — The specific version and build of the Linux kernel.
+  - **Kernel Version** — Build number and the date/time the kernel was compiled.
+  - **Architecture** (e.g., `x86_64`) — The CPU architecture of the system.
+  - **Operating System** (`GNU/Linux`) — The OS environment.
 
-| File           | Description                                                            |
-| :------------- | :--------------------------------------------------------------------- |
-| `helloworld.c` | Basic C program printing a greeting message                            |
-| `userinput.c`  | C program reading an integer (`age`) from user input and displaying it |
+_Screenshot:_
 
-## How to Compile and Run
+![uname -a output](screenshots/uname.png)
 
-### 1. Hello World
+#### Remote Access via SSH (PuTTY)
 
-```bash
-gcc -o helloworld.out helloworld.c
-./helloworld.out
+- Installed and enabled `openssh-server` on the Ubuntu VM.
+- Checked the VM's IP address using `ifconfig` (or `ip a`).
+- Connected remotely from Windows using PuTTY over SSH (port `22`, or via VirtualBox NAT port forwarding).
+
+_Screenshot:_
+
+![SSH via PuTTY](screenshots/ssh-putty.png)
+
+---
+
+### 2.2 Version Control (Git & GitHub)
+
+- Installed Git on Ubuntu Linux (`sudo apt install git`) and verified the installation with `git --version`.
+- Created a GitHub account and set up a repository to store and track lab work.
+
+_Screenshots:_
+
+![Git installed](screenshots/git-install.png)
+
+![GitHub profile](screenshots/github-profile.png)
+
+---
+
+### 2.3 Introduction to C and Linux
+
+#### 1. Hello World Program (`helloworld.c`)
+
+- Created `helloworld.c` using `nano`, saved (`Ctrl+O`, `Enter`), exited (`Ctrl+X`), and verified the file with `ls -l`.
+- **Default compilation (`gcc helloworld.c`):** Produced an executable named `a.out`. Running `./a.out` printed:
+  ```text
+  Hello World!I Love C
+  ```
+- **Named compilation (`gcc -o helloworld.out helloworld.c`):** Produced `helloworld.out` instead of overwriting `a.out`. Running `./helloworld.out` produced the same output:
+  ```text
+  Hello World!I Love C
+  ```
+- **Finding:** Specifying `-o <filename>` prevents newly compiled programs from overwriting `a.out`.
+
+_Screenshot:_
+
+![helloworld output](screenshots/helloworld-out.png)
+
+#### 2. User Input Program (`userinput.c`)
+
+- Created and compiled `userinput.c` with `gcc -o userinput.out userinput.c`.
+- **Output (`./userinput.out`):**
+  ```text
+  Hi, how old are you? > 67
+  You are 67 years old
+  ```
+
+_Screenshot:_
+
+![userinput output](screenshots/userinput-out.png)
+
+#### 3. Checking Open Ports (`netstat`)
+
+- Ran `netstat -an | grep :<port>` (e.g., `:80` or `:22`) to check active listening ports and connections.
+
+```text
+mawilioo@mawilioo-ubuntu:~$ netstat -an | grep :22 && netstat -an | grep :80
 ```
 
-**Output:**
+- **Finding:** Confirmed which network ports were open/listening on the VM.
 
-![alt text](image.png)
+_Screenshot:_
 
-### 2. User Input
+![netstat output](screenshots/netstat.png)
 
-```bash
-gcc -o userinput.out userinput.c
-./userinput.out
+#### 4. Checking Running Programs (`ps`)
+
+- Ran `ps waux | grep <command>` (e.g., `ssh`) to inspect active processes.
+
+```text
+mawilioo@mawilioo-ubuntu:~$ ps waux | grep ssh
 ```
 
-**Output:**
+- **Finding:** Verified how to locate running processes and check whether a service/program is still active.
 
-![alt text](image-1.png)
+_Screenshot:_
 
-## Useful Linux Commands Practiced
+![ps output](screenshots/ps.png)
 
-- `uname -a` — Display Linux kernel and system information
-- `ifconfig` — Display network interface IP addresses
-- `ls -l` — List files with detailed permissions and sizes
-- `netstat -an | grep :<port>` — Check if a specific port is open/active
-- `ps waux | grep <command>` — Check if a program/process is currently running
+---
 
-## Key Takeaways
+## 3. Conclusion
 
-- Configured an Ubuntu Server VM with NAT networking and connected remotely over SSH.
-- Learned to create, edit, and compile C programs from the Linux terminal using `nano` and `gcc`.
-- Used Git and GitHub to track lab code and push changes to a remote repository.
+This lab provided hands-on experience setting up an Ubuntu Server VM with NAT networking and remote SSH access, using Git and GitHub for version control, creating and compiling C programs with `gcc` (`a.out` vs. custom `-o` output names), and monitoring open ports (`netstat`) and active processes (`ps`) on Linux.
